@@ -4,11 +4,19 @@
  * Docs: https://developers.deepgram.com/docs/getting-started-with-live-streaming-audio
  */
 
+import { mockTranscription } from './mock.service';
+
 export const transcriptionService = {
   socket: null,
   isConnected: false,
+  demo: false,
 
-  connect({ apiKey, onTranscript, onError, onOpen }) {
+  connect({ apiKey, demo, onTranscript, onError, onOpen }) {
+    this.demo = !!demo;
+    if (this.demo) {
+      mockTranscription.connect({ onTranscript, onOpen });
+      return;
+    }
     if (!apiKey) {
       onError?.('No Deepgram API key configured. Please add it in Settings.');
       return;
@@ -63,13 +71,18 @@ export const transcriptionService = {
     };
   },
 
+  pause() { if (this.demo) mockTranscription.pause(); },
+  resume() { if (this.demo) mockTranscription.resume(); },
+
   sendAudio(chunk) {
+    if (this.demo) return;
     if (this.socket?.readyState === WebSocket.OPEN) {
       this.socket.send(chunk);
     }
   },
 
   disconnect() {
+    if (this.demo) { mockTranscription.disconnect(); this.demo = false; return; }
     if (this.socket) {
       this.socket.close(1000, 'Interview ended');
       this.socket = null;

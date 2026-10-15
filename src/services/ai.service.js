@@ -4,10 +4,13 @@
  * Uses the Anthropic Messages API directly from the browser.
  */
 
+import { mockSummary } from './mock.service';
+
 const ANTHROPIC_API = 'https://api.anthropic.com/v1/messages';
 
 export const aiService = {
-  async generateSummary({ apiKey, transcript, subject, topic, notes }) {
+  async generateSummary({ apiKey, demo, transcript, subject, topic, notes }) {
+    if (demo) return mockSummary({ subject, topic });
     if (!apiKey) throw new Error('No Anthropic API key configured.');
 
     const systemPrompt = `You are an expert interview analyst specializing in journalistic and oral history interviews.

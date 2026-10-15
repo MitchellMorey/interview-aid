@@ -23,11 +23,9 @@ function App() {
   useEffect(() => {
     const s = storageService.getSettings();
     setSettings(s);
-    // Show settings on first launch if no keys configured
-    if (!s.deepgramKey && !s.anthropicKey) {
-      setShowSettings(true);
-    }
   }, []);
+
+  const demo = storageService.isDemoMode(settings);
 
   const handleSettingsClose = () => {
     setSettings(storageService.getSettings());
@@ -65,7 +63,9 @@ function App() {
         >
           <SettingsIcon size={15} />
           API Settings
-          {(!settings.deepgramKey || !settings.anthropicKey) && (
+          {demo ? (
+            <span className="text-[10px] font-semibold uppercase tracking-wide bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded ml-0.5">Demo</span>
+          ) : (!settings.deepgramKey || !settings.anthropicKey) && (
             <span className="w-2 h-2 rounded-full bg-amber-400 ml-0.5" title="API keys not configured" />
           )}
         </button>
@@ -80,6 +80,7 @@ function App() {
         <InterviewScreen
           interview={currentInterview}
           deepgramKey={settings.deepgramKey}
+          demo={demo}
           onComplete={handleInterviewComplete}
         />
       )}
@@ -88,6 +89,7 @@ function App() {
         <SummaryScreen
           interview={completedInterview}
           anthropicKey={settings.anthropicKey}
+          demo={demo}
           onNewInterview={handleNewInterview}
         />
       )}

@@ -44,7 +44,7 @@ function RichText({ text }) {
   );
 }
 
-export function SummaryScreen({ interview, anthropicKey, onNewInterview }) {
+export function SummaryScreen({ interview, anthropicKey, demo, onNewInterview }) {
   const [summary, setSummary] = useState('');
   const [summaryState, setSummaryState] = useState('idle'); // idle | loading | done | error
   const [summaryError, setSummaryError] = useState('');
@@ -60,6 +60,7 @@ export function SummaryScreen({ interview, anthropicKey, onNewInterview }) {
     try {
       const result = await aiService.generateSummary({
         apiKey: anthropicKey,
+        demo,
         transcript: fullTranscriptText,
         subject: interview.subject,
         topic: interview.topic,
@@ -75,7 +76,7 @@ export function SummaryScreen({ interview, anthropicKey, onNewInterview }) {
   };
 
   useEffect(() => {
-    if (anthropicKey && fullTranscriptText) {
+    if ((demo || anthropicKey) && fullTranscriptText) {
       generateSummary();
     }
   }, []);
@@ -234,7 +235,7 @@ export function SummaryScreen({ interview, anthropicKey, onNewInterview }) {
                 </button>
               </div>
             )}
-            {summaryState === 'idle' && !anthropicKey && (
+            {summaryState === 'idle' && !anthropicKey && !demo && (
               <div className="text-center py-8">
                 <Sparkles size={28} className="text-slate-300 mx-auto mb-3" />
                 <p className="text-sm text-slate-500">Add your Anthropic API key in Settings to generate an AI summary.</p>

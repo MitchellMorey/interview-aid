@@ -18,6 +18,12 @@ export const storageService = {
     }
   },
 
+  // Demo mode: explicit setting wins; otherwise on when no keys are saved
+  isDemoMode(settings = this.getSettings()) {
+    if (typeof settings.demoMode === 'boolean') return settings.demoMode;
+    return !settings.deepgramKey && !settings.anthropicKey;
+  },
+
   saveSettings(settings) {
     localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
   },

@@ -3,7 +3,7 @@ import { storageService } from '../services/storage.service';
 import { Eye, EyeOff, Save, CheckCircle, ExternalLink } from 'lucide-react';
 
 export function Settings({ onClose }) {
-  const [form, setForm] = useState({ deepgramKey: '', anthropicKey: '' });
+  const [form, setForm] = useState({ deepgramKey: '', anthropicKey: '', demoMode: true });
   const [showDeepgram, setShowDeepgram] = useState(false);
   const [showAnthropic, setShowAnthropic] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -13,6 +13,7 @@ export function Settings({ onClose }) {
     setForm({
       deepgramKey: settings.deepgramKey || '',
       anthropicKey: settings.anthropicKey || '',
+      demoMode: storageService.isDemoMode(settings),
     });
   }, []);
 
@@ -38,6 +39,23 @@ export function Settings({ onClose }) {
 
         {/* Form */}
         <div className="px-6 py-5 space-y-5">
+          {/* Demo mode */}
+          <label className="flex items-start gap-3 p-3 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.demoMode}
+              onChange={e => setForm(f => ({ ...f, demoMode: e.target.checked }))}
+              className="mt-1"
+            />
+            <span>
+              <span className="block text-sm font-medium text-slate-800">Demo mode</span>
+              <span className="block text-xs text-slate-600">
+                Uses a simulated interview transcript and sample AI output. No API keys, microphone, or costs.
+                Turn off and add your keys to use the real services.
+              </span>
+            </span>
+          </label>
+
           {/* Deepgram */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">

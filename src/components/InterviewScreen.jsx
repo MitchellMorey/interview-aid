@@ -20,7 +20,7 @@ function formatDuration(seconds) {
   return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
 }
 
-export function InterviewScreen({ interview, onComplete, deepgramKey }) {
+export function InterviewScreen({ interview, onComplete, deepgramKey, demo }) {
   const [segments, setSegments] = useState([]);
   const [interimText, setInterimText] = useState('');
   const [notes, setNotes] = useState('');
@@ -45,6 +45,7 @@ export function InterviewScreen({ interview, onComplete, deepgramKey }) {
 
   const { state, duration, start, pause, resume, stop, audioBlob } = useAudioRecorder({
     deepgramKey,
+    demo,
     onTranscript: handleTranscript,
     onError: setError,
   });
@@ -76,7 +77,7 @@ export function InterviewScreen({ interview, onComplete, deepgramKey }) {
       <div className="bg-slate-800 border-b border-slate-700 px-6 py-3 flex items-center justify-between">
         <div>
           <div className="text-white font-semibold text-sm">{interview.subject || 'Untitled Interview'}</div>
-          <div className="text-slate-400 text-xs">{interview.topic || 'No topic set'}</div>
+          <div className="text-slate-400 text-xs">{interview.topic || 'No topic set'}{demo && <span className="ml-2 text-amber-300">· DEMO</span>}</div>
         </div>
         <div className="flex items-center gap-4">
           {/* Timer */}
@@ -112,7 +113,9 @@ export function InterviewScreen({ interview, onComplete, deepgramKey }) {
               </div>
               <h2 className="text-xl font-semibold text-white mb-2">Ready to record</h2>
               <p className="text-slate-400 max-w-sm mb-8">
-                {deepgramKey
+                {demo
+                  ? 'Demo mode: Start Recording plays a simulated interview. No microphone or API keys needed.'
+                  : deepgramKey
                   ? 'Click Start Recording to begin. The transcript will appear here in real time.'
                   : 'No Deepgram API key found. Add it in Settings to enable live transcription.'}
               </p>
